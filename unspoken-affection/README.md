@@ -1,3 +1,9 @@
+<img width="1600" height="840" alt="01-cover" src="docs/readme/01-cover.png" />
+<img width="1600" height="900" alt="02-features" src="docs/readme/02-features.png" />
+<img width="1600" height="1000" alt="03-four-steps" src="docs/readme/03-four-steps.png" />
+<img width="1600" height="1000" alt="04-reply-candidates" src="docs/readme/04-reply-candidates.png" />
+<img width="1600" height="900" alt="05-privacy" src="docs/readme/05-privacy.png" />
+
 # unspoken affection · 无言
 
 > 想陪 TA 一起吐槽，也想好好安慰 TA —— 只是有时候，话到嘴边只剩一句「没事的」。
@@ -54,6 +60,8 @@ py -3.14 -m venv .venv
 
 如果 Python 3.14 不在默认启动器里，请把 `py -3.14` 换成你本机的 Python 3.14 路径。安装失败或想更新依赖时，可重新运行 `setup.bat`。其他 Python 版本需要自行安装对应的依赖版本。
 
+> **如果从受限终端或沙盒启动：** 某些 AI 编程助手或代码工具的受限环境没有写入 `%APPDATA%\Wuyan` 的权限。程序会提示「设置暂未保存，可以继续」，本次设置仍然只在当前窗口有效。需要持久保存时，请关闭窗口，从 Windows 资源管理器双击 `run.bat` 重新启动；不要从受限终端或沙盒里启动。
+
 首次启动会进入四步向导：
 
 1. **选聊天样本**：选自己的聊天记录文件，或在第一步使用 `samples/chat_sample.txt` 之类的小样本试跑。仓库不带真实聊天记录；`dataset.txt` 被忽略，放入你自己导出的文件后会自动出现在候选中。
@@ -103,7 +111,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-当前 **67 个离线测试**通过，覆盖：聊天记录解析、画像生成/存储/校验、可迁移说话习惯、双向定位持久化、OCR 文本清理、气泡颜色识别说话人、未知联系人时自动识别标题、RapidOCR、输入框/工具栏噪音过滤后的新消息 diff、Windows OCR 合成图、OpenAI 兼容客户端（本地 mock HTTP）、阿里云百炼预设、Tkinter 界面冒烟，以及切人时自动跟随聊天标题、按人保存/恢复/重置定位。部分 Windows OCR / DPAPI 测试在非 Windows 或缺少系统组件时会自动跳过。
+当前 **73 个离线测试**通过，覆盖：聊天记录解析、画像生成/存储/校验、可迁移说话习惯、双向定位持久化、配置目录只读时的降级处理、OCR 文本清理、气泡颜色识别说话人、未知联系人时自动识别标题、RapidOCR、输入框/工具栏噪音过滤后的新消息 diff、Windows OCR 合成图、OpenAI 兼容客户端（本地 mock HTTP）、阿里云百炼预设、Tkinter 界面冒烟，以及切人时自动跟随聊天标题、按人保存/恢复/重置定位。部分 Windows OCR / DPAPI 测试在非 Windows 或缺少系统组件时会自动跳过。
 
 ## 项目结构
 
@@ -124,6 +132,7 @@ assets/goutoujunshi/       高情商沟通知识库（MIT，原文与 LICENSE �
 samples/                   合成聊天样本（四种格式）
 tests/                     离线测试
 docs/promo/                宣传片成片、封面、截图与生成脚本
+docs/readme/               README 展示图片
 requirements.txt           固定版本的 OCR / 截屏依赖
 setup.bat                  首次安装 / 更新 .venv 依赖
 ```

@@ -20,7 +20,7 @@ from .autowatch import (
     parse_screen,
 )
 from .chat_parser import ChatMessage
-from .config import save_config
+from .config import SAVE_WARNING_TITLE, describe_save_failure, save_config
 from .dataset import DatasetConversation, load_dataset_files
 from .knowledge import load_for as load_knowledge
 from .learning import (
@@ -67,6 +67,16 @@ def _set_text(widget: tk.Text, value: str) -> None:
     widget.configure(state="disabled")
 
 
+def _show_save_warning(parent: tk.Misc, error: OSError) -> None:
+    """Warn once per window when the settings directory is read-only."""
+    if getattr(parent, "_save_warning_shown", False):
+        return
+    parent._save_warning_shown = True
+    messagebox.showwarning(
+        SAVE_WARNING_TITLE, describe_save_failure(error), parent=parent
+    )
+
+
 class AutoSetupDialog(tk.Toplevel):
     """Four-step flow: dataset -> learned profile -> dual statuses -> box/start."""
 
@@ -82,6 +92,7 @@ class AutoSetupDialog(tk.Toplevel):
         self.bind("<Escape>", lambda _e: self.cancel())
         self._closed = False
         self._started = False
+        self._save_warning_shown = False
         self._learning = False
         self._learning_queue: "queue.Queue[tuple]" = queue.Queue()
         self._ocr_testing = False
@@ -593,8 +604,9 @@ class AutoSetupDialog(tk.Toplevel):
         try:
             save_config(self.app.cfg)
         except OSError as error:
-            messagebox.showerror("保存失败", str(error), parent=self)
-            return
+            # A read-only settings directory (for example when launched from
+            # a restricted terminal or sandbox) must not block the capture step.
+            _show_save_warning(self, error)
         self._show_step(3)
 
     # ---------- step 4: capture ----------
@@ -885,8 +897,8 @@ class AutoSetupDialog(tk.Toplevel):
                 "limit": limit,
             })
             save_config(self.app.cfg)
-        except OSError:
-            pass
+        except OSError as error:
+            _show_save_warning(self, error)
         self._started = True
         self._closed = True
         try:
@@ -1116,7 +1128,7 @@ class AutoSessionWindow(tk.Toplevel):
         self.their_view_var.set(clean.get("their_view_of_me", ""))
         self.goal_var.set(clean.get("goal", ""))
 
-    def _persist_context(self, contact: str, ctx: Dict[str, str]) -> None:
+    def _persist_context(self, contact: str, ctx: Dict[str, str]) -> Optional[OSError]:
         contact = (contact or "").strip()
         if not contact:
             return
@@ -1135,8 +1147,9 @@ class AutoSessionWindow(tk.Toplevel):
         self.app.cfg["auto_goal"] = ctx.get("goal", "")
         try:
             save_config(self.app.cfg)
-        except OSError:
-            pass
+        except OSError as error:
+            return error
+        return None
 
     def _save_positioning(self) -> None:
         ctx = {key: str(getattr(self, {
@@ -1154,25 +1167,40 @@ class AutoSessionWindow(tk.Toplevel):
             ctx = {}
         changed = ctx != self.relationship_context
         self.relationship_context = ctx
-        self._persist_context(self.contact, ctx)
+        save_error = self._persist_context(self.contact, ctx)
+        if save_error is not None:
+            messagebox.showwarning(
+                SAVE_WARNING_TITLE, describe_save_failure(save_error), parent=self
+            )
         if changed:
             self._context_version += 1
             self._last_generated_version = -1
             if self.auto_generate and self._target_index() is not None:
                 self._request_generation(regenerate=False)
                 return
-        self._status("已保存双向定位，之后的回复会按这个定位生成。")
+        if save_error is not None:
+            self._status("本次定位已在当前窗口生效，但未能写入配置文件；关闭窗口后不会保留。")
+        else:
+            self._status("已保存双向定位，之后的回复会按这个定位生成。")
 
     def _reset_positioning(self) -> None:
         self._set_context({})
+        save_error = None
         if self.contact:
-            self._persist_context(self.contact, {})
+            save_error = self._persist_context(self.contact, {})
+        if save_error is not None:
+            messagebox.showwarning(
+                SAVE_WARNING_TITLE, describe_save_failure(save_error), parent=self
+            )
         self._context_version += 1
         # Do not auto-reply right after resetting: the user is probably about
         # to type a new positioning.  The next real new message will generate
         # with the (now empty) context.
         self._last_generated_version = self._context_version
-        self._status("已重置当前聊天的双向定位。可以填入新的定位再点“保存定位”；其他联系人不受影响。")
+        if save_error is not None:
+            self._status("已重置当前窗口的定位，但未能写入配置文件；关闭窗口后不会保留。")
+        else:
+            self._status("已重置当前聊天的双向定位。可以填入新的定位再点“保存定位”；其他联系人不受影响。")
 
     def _switch_contact(self, title: str, snapshot: ScreenSnapshot) -> bool:
         """Adopt the chat title read from the screen (new person / first title)."""

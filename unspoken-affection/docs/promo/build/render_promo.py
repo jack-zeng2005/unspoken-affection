@@ -1,6 +1,6 @@
 """Render the Wuyan desktop promo (720x1280, silent) with PIL + ffmpeg.
 
-Run:  .venv\Scripts\python.exe -B -u -X utf8 docs/promo/build/render_promo.py
+Run:  .venv/Scripts/python.exe -B -u -X utf8 docs/promo/build/render_promo.py
 Needs an ffmpeg binary (set PROMO_FFMPEG or have ffmpeg on PATH).
 The demo screenshots live in docs/promo/assets/screens and WUYAN_HOME is isolated to docs/promo/.demo_home.
 """

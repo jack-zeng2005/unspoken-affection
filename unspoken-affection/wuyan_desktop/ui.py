@@ -20,7 +20,7 @@ from .chat_parser import (
     parse_chat_text,
     sender_counts,
 )
-from .config import load_config, save_config
+from .config import SAVE_WARNING_TITLE, describe_save_failure, load_config, save_config
 from . import knowledge, secret_store
 from .llm import (
     LLMError,
@@ -333,12 +333,18 @@ class SettingsDialog(tk.Toplevel):
             "save_key": save_key,
             "personal_style": style,
         })
+        persisted = True
         try:
             save_config(updated)
         except OSError as error:
-            messagebox.showerror("保存失败", f"设置文件写入失败：{error}", parent=self)
-            return
-        self.result = {"config": updated, "api_key": key}
+            # A restricted launcher may make %APPDATA%\Wuyan read-only.  Keep
+            # the new settings for this session instead of trapping the user
+            # in the settings dialog, and explain how to make them persist.
+            persisted = False
+            messagebox.showwarning(
+                SAVE_WARNING_TITLE, describe_save_failure(error), parent=self
+            )
+        self.result = {"config": updated, "api_key": key, "persisted": persisted}
         self.destroy()
 
     def _cancel(self) -> None:
@@ -1117,8 +1123,12 @@ class WuyanApp:
             self.cfg = dialog.result["config"]
             self.api_key = dialog.result["api_key"]
             self._refresh_model_label()
-            self.status_label.configure(fg=GREEN)
-            self.status_var.set("设置已保存。")
+            persisted = dialog.result.get("persisted", True)
+            self.status_label.configure(fg=GREEN if persisted else MUTED)
+            self.status_var.set(
+                "设置已保存。" if persisted
+                else "设置已在本次会话生效，但未能写入配置文件。"
+            )
 
     def _auto_settings_refresh(self) -> None:
         """Called when the floating auto-mode window closes."""

@@ -66,6 +66,15 @@ class ConfigTests(unittest.TestCase):
             self.assertTrue(again["auto_skip_title"])
             self.assertEqual(again["auto_contexts"]["小夏"]["my_view_of_them"], "朋友")
 
+    def test_failed_save_removes_temp_file(self):
+        directory = scratch_dir()
+        with mock.patch.dict(os.environ, {"WUYAN_HOME": directory}):
+            error = PermissionError(13, "Permission denied", "config.json")
+            with mock.patch("wuyan_desktop.config.os.replace", side_effect=error):
+                with self.assertRaises(PermissionError):
+                    save_config(load_config())
+            self.assertFalse(config_path().with_suffix(".tmp").exists())
+
 
 class SecretStoreTests(unittest.TestCase):
     @unittest.skipUnless(secret_store.available(), "Windows DPAPI only")

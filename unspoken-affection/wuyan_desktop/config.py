@@ -32,6 +32,18 @@ DEFAULTS: Dict[str, Any] = {
     "auto_contexts": {},
 }
 
+SAVE_WARNING_TITLE = "设置暂未保存，可以继续"
+
+
+def describe_save_failure(error: OSError) -> str:
+    """Return a user-facing explanation for a read-only settings directory."""
+    return (
+        f"{error}\n\n"
+        "本次更改已在当前窗口中生效，可以继续使用；关闭窗口后不会保留。\n"
+        "若想下次仍记住，请关闭窗口后从 Windows 资源管理器双击 run.bat 启动，"
+        "不要从受限终端或沙盒启动。"
+    )
+
 
 def data_dir() -> Path:
     override = os.environ.get("WUYAN_HOME")
@@ -77,5 +89,15 @@ def save_config(config: Dict[str, Any]) -> None:
     data = {key: config.get(key, DEFAULTS[key]) for key in DEFAULTS}
     # Write atomically so a crash cannot leave a half-written settings file.
     temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temp, path)
+    try:
+        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temp, path)
+    except OSError:
+        # A failed write in a restricted launcher must not leave a temp file
+        # behind.  Callers decide whether to continue with in-memory settings;
+        # they still need the original exception to explain what happened.
+        try:
+            temp.unlink()
+        except OSError:
+            pass
+        raise
