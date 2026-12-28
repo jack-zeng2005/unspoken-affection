@@ -1,0 +1,33 @@
+# Windows x64 / Python 3.14 runtime dependencies.
+# run.bat installs these packages into the local .venv directory on first launch.
+antlr4-python3-runtime==4.13.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6
+colorlog==6.12.0
+flatbuffers==26.12.11
+idna==3.22
+numpy==2.5.5
+omegaconf==2.4.0
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+pyclipper==1.4.0
+PyYAML==6.0.5
+rapidocr==3.10.1
+requests==2.34.2
+shapely==2.2.0
+six==1.17.0
+tqdm==4.70.2
+typing_extensions==4.16.0
+urllib3==2.8.1
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.3231
+winrt-Windows.Foundation.Collections==4!10.0.28000.3231
+winrt-Windows.Globalization==4!10.0.28000.3231
+winrt-Windows.Graphics.Imaging==4!10.0.28000.3231
+winrt-Windows.Media.Ocr==4!10.0.28000.3231
+winrt-Windows.Security.Cryptography==4!10.0.28000.3231
+winrt-Windows.Storage.Streams==4!10.0.28000.3231
