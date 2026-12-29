@@ -1,4 +1,5 @@
-# Windows x64 / Python 3.14 runtime dependencies.
+# Windows x64 runtime dependencies. Supports Python 3.11-3.14.
+# NumPy 2.4.6 has wheels for every supported Python version (3.11-3.14).
 # run.bat installs these packages into the local .venv directory on first launch.
 antlr4-python3-runtime==4.13.2
 certifi==2026.11.20
@@ -7,7 +8,7 @@ colorama==0.4.6
 colorlog==6.12.0
 flatbuffers==26.12.11
 idna==3.22
-numpy==2.5.5
+numpy==2.4.6
 omegaconf==2.4.0
 onnxruntime==1.32.0
 opencv-python-headless==5.1.0.95

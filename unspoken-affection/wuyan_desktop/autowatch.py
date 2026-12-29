@@ -6,7 +6,7 @@ uploads screenshots.  OCR is performed locally by Windows.Media.Ocr; only the
 recognised text is passed to the model provider.
 
 The OCR-backed parts need Windows 10/11 and the dependencies from requirements.txt
-(Python 3.11+; the app is normally started with Python 3.14).  Pure helpers
+(64-bit Python 3.8-3.14; run.bat starts it with this project's .venv).  Pure helpers
 for interpreting OCR lines are testable without those dependencies.
 """
 
@@ -45,9 +45,9 @@ except Exception as exc:  # pragma: no cover - depends on Python version
     InMemoryRandomAccessStream = None  # type: ignore
     _WINRT_ERROR = exc
 
-if sys.version_info < (3, 11):
+if sys.version_info < (3, 8):
     _RapidOCR = None  # type: ignore
-    _RAPID_ERROR: Optional[BaseException] = RuntimeError("RapidOCR 需要 Python 3.11+")
+    _RAPID_ERROR: Optional[BaseException] = RuntimeError("RapidOCR 需要 Python 3.8+")
 else:
     try:
         # RapidOCR ships PP-OCRv6 models inside the wheel.  It is the preferred

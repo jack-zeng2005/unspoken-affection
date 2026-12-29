@@ -1,9 +1,3 @@
-<img width="1600" height="840" alt="01-cover" src="docs/readme/01-cover.png" />
-<img width="1600" height="900" alt="02-features" src="docs/readme/02-features.png" />
-<img width="1600" height="1000" alt="03-four-steps" src="docs/readme/03-four-steps.png" />
-<img width="1600" height="1000" alt="04-reply-candidates" src="docs/readme/04-reply-candidates.png" />
-<img width="1600" height="900" alt="05-privacy" src="docs/readme/05-privacy.png" />
-
 # unspoken affection · 无言
 
 > 想陪 TA 一起吐槽，也想好好安慰 TA —— 只是有时候，话到嘴边只剩一句「没事的」。
@@ -11,10 +5,6 @@
 **unspoken affection（无言）** 是一个 Windows 桌面聊天回复助手：它先了解你的说话习惯，再看着你框选的微信聊天窗口，在对方发来新消息时给出 3–4 条回复候选。复制、修改、发送，都由你自己来。
 
 它不是自动聊天机器人：**不注入微信、不读取微信数据库、不替你发送消息**。截图只在你框选的范围内、于本机内存中做 OCR，只有识别出来的文字会交给你自己配置的模型接口。
-
-<img src="docs/promo/cover-hook.png" width="300" alt="unspoken affection · 无言 宣传片封面">
-
-[▶ 看 56.7 秒宣传片（配乐版）](docs/promo/wuyan-promo.mp4) · [分镜文案](docs/promo/script.md) · [宣传片素材目录](docs/promo/README.md)
 
 ## 为什么做
 
@@ -45,20 +35,28 @@
 
 ## 运行
 
-**环境：** Windows 10/11 + Python 3.14（带 Tkinter）。OCR 依赖固定在 `requirements.txt` 中，不再随仓库提交（RapidOCR、ONNX Runtime、Pillow、NumPy、OpenCV、pywinrt 等，安装后约 270 MB）。不需要另装 Tesseract。
+**环境：** Windows 10/11 + 64 位 Python 3.8–3.14（带 Tkinter；开发和主要测试使用 3.14）。OCR 依赖按 Python 版本锁定在 `requirements*.txt` 中（RapidOCR、ONNX Runtime、Pillow、NumPy、OpenCV、pywinrt 等，安装后约 270 MB）。不需要另装 Tesseract。
 
 1. 下载这个仓库（或 `git clone` 后进入目录）。
 2. 双击 `run.bat`。首次运行时会自动创建 `.venv`（已被 Git 忽略），从 `requirements.txt` 安装依赖；这一步需要联网，通常只需等待一次。安装完成后会直接启动应用，之后 OCR 可离线使用。
 
-也可以手动安装并运行：
+也可以手动安装并运行（下面以 3.11 为例；把 `3.11` 换成你本机的版本）：
 
 ```powershell
-py -3.14 -m venv .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
-如果 Python 3.14 不在默认启动器里，请把 `py -3.14` 换成你本机的 Python 3.14 路径。安装失败或想更新依赖时，可重新运行 `setup.bat`。其他 Python 版本需要自行安装对应的依赖版本。
+| Python | `setup.bat` 选择的依赖文件 |
+|---|---|
+| 3.11–3.14 | `requirements.txt` |
+| 3.9–3.10 | `requirements-py39-310.txt` |
+| 3.8 | `requirements-py38.txt` |
+
+`setup.bat` 会自动在 `py` 启动器里按 3.14 → 3.13 → … → 3.8 的顺序寻找 64 位 Python，并按 `.venv` 实际使用的版本选择上表的依赖文件。用 3.8–3.10 手动安装时，请把命令里的 `requirements.txt` 换成对应文件。安装失败或想更新依赖时，可重新运行 `setup.bat`。
+
+> **Python 3.8 的差别：** 没有兼容的 pywinrt 轮子，因此不会安装 Windows OCR 备用组件；RapidOCR（首选的离线 OCR）仍然可用。Windows OCR fallback 需要 Python 3.9+。Python 3.7 及更旧版本不支持。
 
 > **如果从受限终端或沙盒启动：** 某些 AI 编程助手或代码工具的受限环境没有写入 `%APPDATA%\Wuyan` 的权限。程序会提示「设置暂未保存，可以继续」，本次设置仍然只在当前窗口有效。需要持久保存时，请关闭窗口，从 Windows 资源管理器双击 `run.bat` 重新启动；不要从受限终端或沙盒里启动。
 
@@ -111,7 +109,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-当前 **73 个离线测试**通过，覆盖：聊天记录解析、画像生成/存储/校验、可迁移说话习惯、双向定位持久化、配置目录只读时的降级处理、OCR 文本清理、气泡颜色识别说话人、未知联系人时自动识别标题、RapidOCR、输入框/工具栏噪音过滤后的新消息 diff、Windows OCR 合成图、OpenAI 兼容客户端（本地 mock HTTP）、阿里云百炼预设、Tkinter 界面冒烟，以及切人时自动跟随聊天标题、按人保存/恢复/重置定位。部分 Windows OCR / DPAPI 测试在非 Windows 或缺少系统组件时会自动跳过。
+当前 **73 个离线测试**通过，覆盖：聊天记录解析、画像生成/存储/校验、可迁移说话习惯、双向定位持久化、配置目录只读时的降级处理、OCR 文本清理、气泡颜色识别说话人、未知联系人时自动识别标题、RapidOCR、输入框/工具栏噪音过滤后的新消息 diff、Windows OCR 合成图、OpenAI 兼容客户端（本地 mock HTTP）、阿里云百炼预设、Tkinter 界面冒烟，以及切人时自动跟随聊天标题、按人保存/恢复/重置定位。部分 Windows OCR / DPAPI 测试在非 Windows 或缺少系统组件时会自动跳过；Python 3.8 没有 winrt，因此会跳过 1 项 Windows OCR 测试（RapidOCR 测试通过）。
 
 ## 项目结构
 
@@ -131,15 +129,11 @@ wuyan_desktop/
 assets/goutoujunshi/       高情商沟通知识库（MIT，原文与 LICENSE 保留）
 samples/                   合成聊天样本（四种格式）
 tests/                     离线测试
-docs/promo/                宣传片成片、封面、截图与生成脚本
-docs/readme/               README 展示图片
-requirements.txt           固定版本的 OCR / 截屏依赖
+requirements.txt           3.11–3.14 的固定版本依赖
+requirements-py39-310.txt  3.9–3.10 的固定版本依赖
+requirements-py38.txt      3.8 的固定版本依赖（没有 winrt）
 setup.bat                  首次安装 / 更新 .venv 依赖
 ```
-
-## 宣传片
-
-`docs/promo/wuyan-promo.mp4` 是 720×1280 竖屏、56.7 秒的配乐版宣传片：**无旁白**，配乐取 Erik Satie《Gymnopédie No. 1》中段有起伏的 56.7 秒（Wikimedia Commons 上 Teknopazzo 的 CC0 录音，详见 [配乐来源与许可](docs/promo/assets/music/CREDITS.md)）。开场约 1.25 秒的第一帧也是封面图。画面里的「小满」、对话、画像与候选全是合成演示数据，不是真实聊天记录。详见 [docs/promo/README.md](docs/promo/README.md)。
 
 ## 已知限制
 
@@ -153,6 +147,5 @@ setup.bat                  首次安装 / 更新 .venv 依赖
 
 - 提示词与回复规则改写自上游 Android 项目 [YIRC99/yanwai](https://github.com/YIRC99/yanwai)。这个桌面版是独立实现，不是上游官方产物。
 - 回复参考知识来自 MIT 许可的 `goutoujunshi`，原始来源和许可证见 `assets/goutoujunshi/SOURCE.txt` 与 `LICENSE`。
-- 第三方依赖通过 PyPI 安装，许可证见各包元数据；依赖版本固定在 `requirements.txt`。
-- 宣传片配乐：Erik Satie《Gymnopédie No. 1》，演奏/录音：Teknopazzo（CC0 1.0，Wikimedia Commons）；详见 `docs/promo/assets/music/CREDITS.md`。
+- 第三方依赖通过 PyPI 安装，许可证见各包元数据；依赖版本锁定在 `requirements*.txt`。
 - 本仓库自己的代码目前未附单独的 `LICENSE` 文件；如果你要公开分发，请自行选择并添加许可证。

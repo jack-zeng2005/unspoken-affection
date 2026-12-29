@@ -1176,8 +1176,7 @@ class WuyanApp:
         if not ok:
             messagebox.showinfo(
                 "自动模式不可用",
-                "自动读屏需要 Windows 10/11 和 Python 3.11+（推荐用 run.bat 启动，"
-                "默认是 Python 3.14）。\n\n" + message,
+                "自动读屏需要 Windows 10/11 和 64 位 Python 3.8–3.14（推荐用 run.bat 启动）。\n\n" + message,
             )
             if getattr(self, "auto_only", False):
                 self._exit_auto_only()

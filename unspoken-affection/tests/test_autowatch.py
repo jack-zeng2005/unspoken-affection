@@ -2,6 +2,7 @@ import re
 import sys
 import unittest
 
+from wuyan_desktop import autowatch as _autowatch
 from wuyan_desktop.autowatch import (
     OcrLine,
     ScreenSnapshot,
@@ -134,7 +135,7 @@ class OcrTextProcessingTests(unittest.TestCase):
 
 
 class WindowsOcrTests(unittest.TestCase):
-    @unittest.skipUnless(ocr_available()[0], "Windows Chinese OCR not available")
+    @unittest.skipUnless(ocr_available()[0] and _autowatch._WINRT_ERROR is None, "Windows Chinese OCR not available")
     def test_synthetic_chinese_chat_image(self):
         try:
             from PIL import Image, ImageDraw, ImageFont
